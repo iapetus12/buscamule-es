@@ -1,0 +1,34 @@
+{
+  "name": "buscamule-es",
+  "productName": "BuscaMule ES",
+  "version": "1.0.1",
+  "description": "Hispashare + aMule (eD2K/Kad) para Raspberry Pi",
+  "main": "main.js",
+  "desktopName": "buscamule-es.desktop",
+  "author": "iapetus",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "es.buscamule.app",
+    "productName": "BuscaMule ES",
+    "files": ["main.js", "preload.js", "icon.png"],
+    "extraResources": [
+      { "from": "../server.py", "to": "app/server.py" },
+      { "from": "../amule.py", "to": "app/amule.py" },
+      { "from": "../index.html", "to": "app/index.html" }
+    ],
+    "linux": {
+      "target": "AppImage",
+      "icon": "icon.png",
+      "category": "Network",
+      "executableName": "buscamule-es"
+    }
+  }
+}

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuscaMule ES</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#262b36;--txt:#e6e9ef;--mut:#8a93a6;--acc:#2e9bff;--acc2:#ffb703;--ok:#2ecc71;--cast:#ff6b6b;--lat:#3fa7ff;--sub:#b388ff}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font:14.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);overflow:hidden}
+  body{display:flex;flex-direction:column}
+
+  /* Barra superior */
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:6px;margin-right:6px}
+  .brand span{background:linear-gradient(90deg,#2e9bff,#ffb703);-webkit-background-clip:text;color:transparent}
+  .tabs{display:flex;gap:6px}
+  .tab{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;font-weight:600;font-size:13.5px}
+  .tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .spacer{flex:1}
+  .actbar{display:flex;gap:7px;align-items:center}
+  button{cursor:pointer;border:0;border-radius:9px;padding:0 13px;height:34px;background:var(--acc);color:#fff;font-weight:600;font-size:13.5px}
+  button:disabled{opacity:.6;cursor:wait}
+  .ghost{background:var(--bg);border:1px solid var(--line);color:var(--txt)}
+  .ghost:hover{border-color:var(--acc)}
+  .rel{position:relative}
+  .badge{position:absolute;top:-6px;right:-6px;background:var(--acc2);color:#111;border-radius:999px;font-size:11px;font-weight:800;padding:1px 6px;min-width:18px}
+
+  /* Vistas */
+  .view{display:none;flex:1;min-height:0;flex-direction:column}
+  .view.on{display:flex}
+
+  /* Vista Hispashare */
+  .nav{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#13161c;border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+  .nav button{height:30px;padding:0 10px;font-size:12.5px}
+  .nav .url{flex:1;min-width:160px;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;background:var(--bg);border:1px solid var(--line);border-radius:7px}
+  .nav .pill{font-size:12px;color:var(--ok);background:#2ecc7118;border:1px solid #2ecc7144;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .nav select{height:30px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:12.5px}
+  .sendall{background:var(--ok)!important;color:#062110!important}
+  webview{flex:1;width:100%;height:100%;background:#fff}
+  .web-fallback{padding:40px 20px;text-align:center;color:var(--mut);max-width:560px;margin:auto}
+
+  /* Vista Red aMule */
+  .search-wrap{flex:1;overflow:auto;padding:24px 16px 60px}
+  .search-inner{max-width:1040px;margin:0 auto}
+  .sform{display:flex;gap:8px;max-width:780px;margin:0 auto 12px}
+  .sform input{flex:1;padding:12px 15px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;outline:none}
+  .sform input:focus{border-color:var(--acc)}
+  .sform select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:0 10px;font-size:13.5px}
+  .sform button{height:auto;padding:0 20px;border-radius:11px}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 0}
+  .chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;font-size:12.5px;user-select:none}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  #sStatus{color:var(--mut);font-size:13px;margin:8px 0}
+  .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+  .row:hover{border-color:#3a4150}
+  .name{font-weight:600;word-break:break-word}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--mut);font-size:12.5px;margin-top:4px;align-items:center}
+  .tag{padding:1px 8px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase}
+  .t-castellano{background:#c60b1e33;color:var(--cast)}
+  .t-latino{background:#3fa7ff26;color:var(--lat)}
+  .t-español{background:#ffc40026;color:var(--acc2)}
+  .t-subtitulado{background:#b388ff26;color:var(--sub)}
+  .t-desconocido{background:#ffffff14;color:var(--mut)}
+  .q{background:#ffffff14;color:var(--txt)}
+  .src{color:var(--ok);font-weight:600}
+  .send{background:var(--ok);color:#062110}
+  .send.done{background:#ffffff14;color:var(--ok)}
+  .empty{text-align:center;color:var(--mut);padding:46px 16px}
+
+  /* Modales y drawer */
+  .overlay{position:fixed;inset:0;background:#000a;display:none;z-index:20}
+  .overlay.on{display:block}
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;z-index:21;display:none}
+  .modal.on{display:block}
+  .modal h2{margin:0 0 6px;font-size:19px}
+  .modal h3{margin:18px 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .modal label.f{display:block;font-size:12.5px;color:var(--mut);margin:8px 0 3px}
+  .modal input[type=text],.modal input[type=password],.modal input[type=url],.modal select,.modal textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:13.5px;font-family:inherit}
+  .modal textarea{min-height:110px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
+  .modal .btns{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+  .res{font-size:13px}.res.ok{color:var(--ok)}.res.bad{color:#ff8a80}
+
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--card);border-left:1px solid var(--line);z-index:21;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .drawer .dh{padding:16px 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .drawer .dh h2{margin:0;font-size:18px;flex:1}
+  .drawer .body{overflow:auto;padding:12px 14px 20px;flex:1}
+  .dl{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:var(--bg)}
+  .dl .n{font-weight:600;font-size:13.5px;word-break:break-word}
+  .prog{height:6px;border-radius:9px;background:#ffffff14;margin:8px 0 6px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:9px}
+  .prog.full i{background:var(--ok)}
+  .dl .m{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);align-items:center}
+  .dl .m .sp{flex:1}
+  .dl .m button{height:26px;padding:0 9px;font-size:12px;border-radius:7px;background:#ffffff12;color:var(--txt)}
+
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--mut);border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#222833;border:1px solid var(--line);padding:11px 18px;border-radius:12px;z-index:30;transition:transform .25s;max-width:90vw;font-size:14px}
+  .toast.on{transform:translateX(-50%)}
+  .toast.bad{border-color:#ff8a80}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">🐴 BuscaMule <span>ES</span></div>
+  <div class="tabs">
+    <button class="tab on" data-tab="hs">🌐 Hispashare</button>
+    <button class="tab" data-tab="net">🔎 Red aMule (eD2K/Kad)</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="actbar">
+    <button class="ghost" id="btnPaste" title="Pegar uno o varios enlaces ed2k://">📋 Pegar ed2k</button>
+    <button class="ghost rel" id="btnDl" title="Descargas activas en aMule">⬇ Descargas <span class="badge" id="dlBadge" hidden>0</span></button>
+    <button class="ghost" id="btnCfg" title="Ajustes de aMule y Jellyfin">⚙</button>
+  </div>
+</div>
+
+<!-- Pestaña 1: Hispashare integrado -->
+<section class="view on" id="v-hs">
+  <div class="nav">
+    <button class="ghost" id="wBack" title="Atrás">←</button>
+    <button class="ghost" id="wFwd" title="Adelante">→</button>
+    <button class="ghost" id="wRel" title="Recargar">↻</button>
+    <button class="ghost" id="wHome" title="Portada de Hispashare">🏠 Inicio</button>
+    <div class="url" id="wUrl">https://www.hispashare.org/</div>
+    <select id="catHs" title="Categoría destino en aMule"><option value="0">Cat: Defecto</option></select>
+    <button class="sendall" id="wSendAll" title="Envía todos los enlaces ed2k:// que aparecen en esta página">📥 Enviar todos los ed2k</button>
+    <span class="pill" title="Cualquier clic en un enlace ed2k:// se envía solo a tu Raspberry Pi">● Clic en ed2k → Pi</span>
+  </div>
+  <div id="webSlot" style="flex:1;display:flex;min-height:0"></div>
+</section>
+
+<!-- Pestaña 2: Búsqueda en red eD2K / Kad de aMule -->
+<section class="view" id="v-net">
+  <div class="search-wrap">
+    <div class="search-inner">
+      <form class="sform" id="sForm">
+        <input id="sQ" type="search" placeholder="Buscar directamente en la red eD2K / Kad de tu aMule… (ej: matrix castellano 1080p)" autocomplete="off">
+        <select id="sType" title="Tipo de búsqueda en aMule">
+          <option value="Global">Global</option>
+          <option value="Kad">Kad</option>
+          <option value="Local">Servidor local</option>
+        </select>
+        <button id="sGo">Buscar</button>
+      </form>
+      <div class="bar" id="sBar" hidden>
+        <span class="chip on" data-lang="">Todos</span>
+        <span class="chip" data-lang="castellano">🇪🇸 Castellano</span>
+        <span class="chip" data-lang="latino">🌎 Latino</span>
+        <span class="chip" data-lang="español">Español</span>
+        <span class="chip" data-lang="subtitulado">Subtitulado</span>
+        <span style="width:8px"></span>
+        <span class="chip on" data-q="">Toda calidad</span>
+        <span class="chip" data-q="4K">4K</span>
+        <span class="chip" data-q="1080p">1080p</span>
+        <span class="chip" data-q="720p">720p</span>
+        <span class="spacer"></span>
+        <select id="catNet" style="background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px">
+          <option value="0">Cat: Defecto</option>
+        </select>
+      </div>
+      <div id="sStatus"></div>
+      <div id="sList"><div class="empty">Busca en la red eD2K / Kad conectada a tu aMule de la Raspberry.<br>Consejo: añade <i>castellano</i> o <i>1080p</i> para afinar.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="ov"></div>
+
+<!-- Modal Pegar ed2k -->
+<div class="modal" id="mPaste">
+  <h2>📋 Enviar enlaces ed2k:// a la Pi</h2>
+  <p class="hint">Pega uno o varios enlaces <code>ed2k://|file|...</code> (uno por línea).</p>
+  <label class="f">Enlaces</label>
+  <textarea id="pText" placeholder="ed2k://|file|Pelicula.1080p.Castellano.mkv|..."></textarea>
+  <div class="btns" style="justify-content:flex-end">
+    <button class="ghost" id="pClose">Cerrar</button>
+    <button class="sendall" id="pSend">🐴 Enviar a aMule</button>
+  </div>
+</div>
+
+<!-- Modal Ajustes -->
+<div class="modal" id="mCfg">
+  <h2>⚙ Ajustes de BuscaMule ES</h2>
+  <p class="hint">Se guardan solo en este ordenador (<code>~/.config/buscamule-es/</code>), independientes de BuscaTorrent ES.</p>
+
+  <h3>🐴 aMule WebUI (Raspberry Pi)</h3>
+  <label class="f">Dirección de aMuleWeb</label>
+  <input id="c_aurl" type="url" placeholder="http://raspberrypi.local:4711">
+  <label class="f">Contraseña de aMuleWeb</label>
+  <input id="c_apass" type="password" autocomplete="new-password">
+  <label class="f">Categoría por defecto</label>
+  <select id="c_acat"><option value="0">Todas (defecto)</option></select>
+  <p class="hint">Es la misma contraseña con la que entras en <code>http://raspberrypi.local:4711</code> (en Docker suele ser la variable <code>WEBUI_PWD</code>).</p>
+  <div class="btns"><button id="t_a">Probar conexión</button><span class="res" id="r_a"></span></div>
+
+  <h3>📺 Jellyfin <span class="hint" style="margin:0">(opcional)</span></h3>
+  <label class="f">Dirección</label>
+  <input id="c_jurl" type="url" placeholder="http://raspberrypi.local:8096">
+  <label class="f">Clave API</label>
+  <input id="c_jkey" type="password" autocomplete="off">
+  <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:10px"><input type="checkbox" id="c_jauto"> Reescanear la biblioteca automáticamente cuando termine una descarga</label>
+  <div class="btns"><button id="t_j">Probar conexión</button><span class="res" id="r_j"></span></div>
+
+  <div class="btns" style="margin-top:20px;justify-content:flex-end">
+    <button class="ghost" id="cfgClose">Cerrar</button>
+    <button id="cfgSave">Guardar</button>
+  </div>
+</div>
+
+<!-- Drawer Descargas -->
+<aside class="drawer" id="drw">
+  <div class="dh">
+    <h2>⬇ Descargas en aMule</h2>
+    <button class="ghost" id="jScan" style="height:30px;font-size:12px">📺 Reescanear</button>
+    <button class="ghost" id="drwClose" style="height:30px">✕</button>
+  </div>
+  <div class="body" id="dlList"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let cfg = {}, cats = [], sData = [], fLang = "", fQ = "", sentHashes = new Set(), dlTimer = null;
+const isElectron = !!window.buscamule;
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {headers:{"X-BM":"1"}} :
+    {method:"POST", headers:{"X-BM":"1","Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({error:"respuesta inválida"}));
+  if(!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+function toast(msg, bad){
+  const t = $("#toast"); t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("on"), bad ? 5200 : 3000);
+}
+
+/* --- Pestañas --- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x===b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.tab));
+});
+
+/* --- Categorías --- */
+function fillCats(){
+  const html = (cats.length ? cats : [{id:"0",name:"Defecto"}]).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  for(const id of ["#catHs","#catNet","#c_acat"]){
+    const s = $(id), v = s.value; s.innerHTML = html; s.value = v || cfg.default_category || "0";
+  }
+}
+async function loadCats(){
+  try{ cats = await api("/api/amule/categories"); fillCats(); }catch(e){}
+}
+
+/* --- Enviar ed2k:// a aMule --- */
+async function sendEd2k(links, cat){
+  if(!cfg.has_amule_pass){ openCfg(); toast("Primero pon la contraseña de aMule en ⚙ 👇"); return false; }
+  const arr = Array.isArray(links) ? links : [links];
+  try{
+    const r = await api("/api/amule/add", {links: arr, category: cat ?? $("#catHs").value});
+    const label = r.count === 1 ? r.added[0] : `${r.count} archivos`;
+    toast(`🐴 Enviado a aMule en la Pi: ${label}`);
+    refreshDl();
+    return true;
+  }catch(err){
+    toast(err.message, true);
+    return false;
+  }
+}
+
+/* --- Webview de Hispashare (solo Electron) --- */
+let wv = null;
+function initHispashare(){
+  const slot = $("#webSlot");
+  if(!isElectron){
+    slot.innerHTML = `<div class="web-fallback">
+      <h3>🌐 Hispashare integrado</h3>
+      <p>La navegación directa con captura automática de clics <code>ed2k://</code> funciona en la <b>app de escritorio BuscaMule ES</b>.</p>
+      <p>Desde el navegador puedes abrir <a href="https://www.hispashare.org/" target="_blank" rel="noopener" style="color:var(--acc)">hispashare.org ↗</a>, copiar los enlaces <code>ed2k://</code> y pulsar <b>📋 Pegar ed2k</b> arriba.</p>
+    </div>`;
+    return;
+  }
+  wv = document.createElement("webview");
+  wv.src = "https://www.hispashare.org/";
+  wv.setAttribute("partition", "persist:hispashare");
+  wv.setAttribute("allowpopups", "");
+  slot.appendChild(wv);
+
+  const updUrl = e => { if(e && e.url) $("#wUrl").textContent = e.url; };
+  wv.addEventListener("did-navigate", updUrl);
+  wv.addEventListener("did-navigate-in-page", updUrl);
+
+  // Interceptar clics en enlaces ed2k:// directamente dentro de la página
+  wv.addEventListener("dom-ready", () => {
+    wv.executeJavaScript(`
+      if(!window.__bmHooked){
+        window.__bmHooked = true;
+        document.addEventListener("click", function(e){
+          const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+          if(a && /^ed2k:\\/\\//i.test(a.getAttribute("href") || "")){
+            e.preventDefault();
+            e.stopPropagation();
+            console.log("__BM_ED2K__" + a.getAttribute("href"));
+          }
+        }, true);
+      }
+    `).catch(()=>{});
+  });
+
+  wv.addEventListener("console-message", e => {
+    if(e.message && e.message.startsWith("__BM_ED2K__")){
+      sendEd2k(e.message.slice("__BM_ED2K__".length));
+    }
+  });
+
+  // También escuchamos enlaces ed2k:// capturados desde el proceso principal de Electron
+  window.buscamule.onEd2k(link => sendEd2k(link));
+
+  $("#wBack").onclick = () => wv.canGoBack() && wv.goBack();
+  $("#wFwd").onclick = () => wv.canGoForward() && wv.goForward();
+  $("#wRel").onclick = () => wv.reload();
+  $("#wHome").onclick = () => wv.loadURL("https://www.hispashare.org/");
+  $("#wSendAll").onclick = async () => {
+    try{
+      const links = await wv.executeJavaScript(`
+        (() => {
+          const set = new Set();
+          document.querySelectorAll('a[href^="ed2k://"], a[href^="ED2K://"]').forEach(a => set.add(a.getAttribute("href")));
+          const m = document.body.innerHTML.match(/ed2k:\\/\\/\\|file\\|[^"'<>\\s]+\\|/gi) || [];
+          m.forEach(x => set.add(x.endsWith("/") ? x : x + "/"));
+          return [...set];
+        })()
+      `);
+      if(!links.length){ toast("No hay enlaces ed2k:// en esta página.", true); return; }
+      if(links.length > 1 && !confirm(`Se encontraron ${links.length} enlaces ed2k:// en esta página.\n¿Enviarlos todos a aMule en la Pi?`)) return;
+      await sendEd2k(links);
+    }catch(err){ toast("No se pudieron leer los enlaces de la página.", true); }
+  };
+}
+
+/* --- Búsqueda en red aMule (eD2K/Kad) --- */
+function renderSearch(){
+  const r = sData.filter(x => (!fLang || x.lang === fLang) && (!fQ || x.quality === fQ));
+  $("#sList").innerHTML = r.length ? r.slice(0, 250).map(x => `
+    <div class="row">
+      <div>
+        <div class="name">${esc(x.name)}</div>
+        <div class="meta">
+          <span class="tag t-${x.lang}">${x.lang}</span>
+          ${x.quality ? `<span class="tag q">${x.quality}</span>` : ""}
+          <span>💾 ${esc(x.size)}</span>
+          <span class="src">▲ ${x.sources} fuentes</span>
+        </div>
+      </div>
+      <div>
+        <button class="send ${sentHashes.has(x.hash)?"done":""}" data-h="${x.hash}">
+          ${sentHashes.has(x.hash) ? "✓ En la Pi" : "🐴 A la Pi"}
+        </button>
+      </div>
+    </div>`).join("") : `<div class="empty">Sin resultados con estos filtros.</div>`;
+}
+
+$("#sForm").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#sQ").value.trim(); if(!q) return;
+  if(!cfg.has_amule_pass){ openCfg(); toast("Primero configura aMule en ⚙ 👇"); return; }
+  $("#sGo").disabled = true;
+  $("#sStatus").innerHTML = `<span class="spin"></span>Buscando “${esc(q)}” en la red ${esc($("#sType").value)} de aMule (tarda unos segundos)…`;
+  try{
+    const j = await api("/api/amule/search", {q, type: $("#sType").value});
+    sData = j.results || [];
+    $("#sStatus").textContent = `${sData.length} resultados encontrados en aMule`;
+    $("#sBar").hidden = !sData.length;
+    renderSearch();
+  }catch(err){
+    $("#sStatus").innerHTML = `<span class="res bad">✗ ${esc(err.message)}</span>`;
+  }finally{ $("#sGo").disabled = false; }
+};
+
+$("#sBar").onclick = e => {
+  const c = e.target.closest(".chip"); if(!c) return;
+  const key = "lang" in c.dataset ? "lang" : "q";
+  document.querySelectorAll(`#sBar .chip[data-${key}]`).forEach(x => x.classList.toggle("on", x===c));
+  if(key==="lang") fLang = c.dataset.lang; else fQ = c.dataset.q;
+  renderSearch();
+};
+
+$("#sList").onclick = async e => {
+  const b = e.target.closest(".send"); if(!b) return;
+  const h = b.dataset.h;
+  b.disabled = true; b.textContent = "⏳";
+  try{
+    await api("/api/amule/download-search", {hash: h, category: $("#catNet").value});
+    sentHashes.add(h); b.classList.add("done"); b.textContent = "✓ En la Pi";
+    toast("🐴 Descargando en aMule de la Pi");
+    refreshDl();
+  }catch(err){ b.textContent = "🐴 A la Pi"; toast(err.message, true); }
+  finally{ b.disabled = false; }
+};
+
+/* --- Modal Pegar ed2k --- */
+function showModal(id, on){
+  $(id).classList.toggle("on", on);
+  const any = $("#mCfg").classList.contains("on") || $("#mPaste").classList.contains("on") || $("#drw").classList.contains("on");
+  $("#ov").classList.toggle("on", any);
+}
+$("#btnPaste").onclick = () => { $("#pText").value = ""; showModal("#mPaste", true); $("#pText").focus(); };
+$("#pClose").onclick = () => showModal("#mPaste", false);
+$("#pSend").onclick = async () => {
+  const txt = $("#pText").value.trim();
+  if(!txt) return;
+  if(await sendEd2k(txt)) showModal("#mPaste", false);
+};
+
+/* --- Ajustes --- */
+function openCfg(){
+  $("#c_aurl").value = cfg.amule_url || "";
+  $("#c_apass").value = ""; $("#c_apass").placeholder = cfg.has_amule_pass ? "•••••• (guardada)" : "";
+  $("#c_acat").value = cfg.default_category || "0";
+  $("#c_jurl").value = cfg.jellyfin_url || "";
+  $("#c_jkey").value = ""; $("#c_jkey").placeholder = cfg.has_jellyfin_key ? "•••••• (guardada)" : "";
+  $("#c_jauto").checked = !!cfg.jellyfin_autoscan;
+  $("#r_a").textContent = $("#r_j").textContent = "";
+  showModal("#mCfg", true);
+}
+const formCfg = () => ({
+  amule_url: $("#c_aurl").value, amule_pass: $("#c_apass").value, default_category: $("#c_acat").value,
+  jellyfin_url: $("#c_jurl").value, jellyfin_key: $("#c_jkey").value, jellyfin_autoscan: $("#c_jauto").checked
+});
+async function saveCfg(){ cfg = {...cfg, ...(await api("/api/config", formCfg()))}; }
+
+$("#btnCfg").onclick = openCfg;
+$("#cfgClose").onclick = () => showModal("#mCfg", false);
+$("#ov").onclick = () => { showModal("#mCfg", false); showModal("#mPaste", false); closeDl(); };
+$("#cfgSave").onclick = async () => {
+  try{ await saveCfg(); showModal("#mCfg", false); toast("✓ Ajustes guardados"); loadCats(); refreshDl(); }
+  catch(e){ toast(e.message, true); }
+};
+$("#t_a").onclick = async () => {
+  const r = $("#r_a"); r.className = "res"; r.textContent = "Conectando…";
+  try{
+    await saveCfg();
+    const i = await api("/api/amule/test", {});
+    cats = i.categories || []; fillCats();
+    r.className = "res ok"; r.textContent = `✓ Conectado a aMule · ${i.active} descargas activas`;
+  }catch(e){ r.className = "res bad"; r.textContent = "✗ " + e.message; }
+};
+$("#t_j").onclick = async () => {
+  const r = $("#r_j"); r.className = "res"; r.textContent = "Conectando…";
+  try{
+    await saveCfg();
+    const i = await api("/api/jellyfin/test", {});
+    r.className = "res ok"; r.textContent = `✓ Jellyfin “${i.server}” ${i.version}`;
+  }catch(e){ r.className = "res bad"; r.textContent = "✗ " + e.message; }
+};
+
+/* --- Drawer Descargas --- */
+async function refreshDl(){
+  if(!cfg.has_amule_pass) return;
+  let list;
+  try{ list = await api("/api/amule/downloads"); }
+  catch(e){ if($("#drw").classList.contains("on")) $("#dlList").innerHTML = `<div class="empty">⚠ ${esc(e.message)}</div>`; return; }
+  const active = list.filter(t => t.progress < 100).length;
+  $("#dlBadge").hidden = !active; $("#dlBadge").textContent = active;
+  if(!$("#drw").classList.contains("on")) return;
+  $("#dlList").innerHTML = list.length ? list.map(t => `
+    <div class="dl">
+      <div class="n">${esc(t.name)}</div>
+      <div class="prog ${t.progress>=100?"full":""}"><i style="width:${t.progress.toFixed(1)}%"></i></div>
+      <div class="m">
+        <b style="color:var(--txt)">${t.progress.toFixed(1)}%</b>
+        <span>${esc(t.state)}</span>
+        ${t.speed && t.speed!=="—" ? `<span>▼ ${esc(t.speed)}</span>` : ""}
+        <span>${esc(t.size)}</span>
+        <span class="sp"></span>
+        ${t.progress<100 ? `<button data-h="${t.hash}" data-a="${t.paused?"resume":"pause"}">${t.paused?"▶":"⏸"}</button>` : ""}
+        <button data-h="${t.hash}" data-a="cancel" title="Cancelar descarga en aMule">🗑</button>
+      </div>
+    </div>`).join("") : `<div class="empty">No hay descargas activas en aMule.<br>Haz clic en cualquier enlace <code>ed2k://</code> en Hispashare para empezar.</div>`;
+}
+function openDl(){
+  if(!cfg.has_amule_pass){ openCfg(); toast("Primero pon la contraseña de aMule en ⚙ 👇"); return; }
+  $("#drw").classList.add("on"); $("#ov").classList.add("on");
+  $("#dlList").innerHTML = `<div class="empty"><span class="spin"></span>Cargando…</div>`;
+  refreshDl(); clearInterval(dlTimer); dlTimer = setInterval(refreshDl, 3500);
+}
+function closeDl(){
+  $("#drw").classList.remove("on");
+  if(!$("#mCfg").classList.contains("on") && !$("#mPaste").classList.contains("on")) $("#ov").classList.remove("on");
+  clearInterval(dlTimer); dlTimer = setInterval(refreshDl, 25000);
+}
+$("#btnDl").onclick = openDl;
+$("#drwClose").onclick = closeDl;
+$("#dlList").onclick = async e => {
+  const b = e.target.closest("button[data-a]"); if(!b) return;
+  const a = b.dataset.a;
+  if(a==="cancel" && !confirm("¿Cancelar y borrar esta descarga incompleta en aMule?")) return;
+  try{ await api("/api/amule/action", {hash: b.dataset.h, action: a}); refreshDl(); }
+  catch(err){ toast(err.message, true); }
+};
+$("#jScan").onclick = async () => {
+  try{ await api("/api/jellyfin/scan", {}); toast("📺 Jellyfin está reescaneando la biblioteca"); }
+  catch(e){ toast(e.message.includes("Clave") ? "Configura la clave API de Jellyfin en ⚙" : e.message, true); }
+};
+document.addEventListener("keydown", e => { if(e.key==="Escape"){ showModal("#mCfg", false); showModal("#mPaste", false); closeDl(); } });
+
+initHispashare();
+api("/api/config").then(c => {
+  cfg = c;
+  if(cfg.has_amule_pass){ loadCats(); refreshDl(); }
+  dlTimer = setInterval(refreshDl, 25000);
+});
+</script>
+</body>
+</html>

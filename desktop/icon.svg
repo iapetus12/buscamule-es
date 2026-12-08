@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <clipPath id="r"><rect x="8" y="8" width="240" height="240" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect x="8" y="8" width="240" height="240" fill="#1656b8"/>
+    <rect x="8" y="192" width="240" height="22" fill="#ffc400"/>
+    <rect x="8" y="214" width="240" height="34" fill="#c60b1e"/>
+  </g>
+  <circle cx="128" cy="108" r="62" fill="#0f1115" stroke="#ffffff" stroke-width="14"/>
+  <polygon points="136,64 96,114 124,114 116,154 160,102 132,102" fill="#ffb703"/>
+</svg>
